@@ -1,0 +1,204 @@
+/* Fuentes y configuración general */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    /* Fondo oscuro temático tomado de la imagen */
+    background: linear-gradient(135deg, #1f0e11 0%, #2a1418 50%, #15090b 100%);
+    padding: 20px;
+}
+
+/* Tarjeta del Login */
+.login-container {
+    background-color: #271215;
+    width: 100%;
+    max-width: 420px;
+    padding: 40px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6),
+                0 0 25px rgba(255, 159, 0, 0.1); /* Brillo suave naranja */
+}
+
+/* Encabezado y Logo */
+.login-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.login-header .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 26px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 15px;
+}
+
+.login-header .logo i {
+    color: #ff9f00; /* Naranja principal del botón de la interfaz */
+}
+
+.login-header h2 {
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.login-header p {
+    color: #bfa8a8;
+    font-size: 13px;
+}
+
+/* Formulario y campos de entrada */
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.input-group label {
+    color: #e0d0d0;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-icon {
+    position: absolute;
+    left: 15px;
+    color: #8c7373;
+    font-size: 16px;
+    transition: color 0.3s;
+}
+
+.input-wrapper input {
+    width: 100%;
+    padding: 14px 15px 14px 45px;
+    background-color: #1a0b0d;
+    border: 1px solid #3d2125;
+    border-radius: 12px;
+    color: #ffffff;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+.input-wrapper input::placeholder {
+    color: #665050;
+}
+
+/* Foco en los inputs */
+.input-wrapper input:focus {
+    border-color: #ff9f00;
+    box-shadow: 0 0 10px rgba(255, 159, 0, 0.2);
+}
+
+.input-wrapper input:focus + .input-icon,
+.input-wrapper:focus-within .input-icon {
+    color: #ff9f00;
+}
+
+/* Opciones (Recordar / Olvidé) */
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+}
+
+.remember-me {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #bfa8a8;
+    cursor: pointer;
+}
+
+.remember-me input[type="checkbox"] {
+    accent-color: #ff9f00;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+.forgot-password {
+    color: #ff9f00;
+    text-decoration: none;
+    transition: opacity 0.3s;
+}
+
+.forgot-password:hover {
+    text-decoration: underline;
+    opacity: 0.85;
+}
+
+/* Botón Principal */
+.btn-login {
+    width: 100%;
+    padding: 14px;
+    background-color: #ff9f00; /* Botón naranja idéntico a "Order Now" */
+    border: none;
+    border-radius: 30px;
+    color: #1f0e11;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(255, 159, 0, 0.4);
+    transition: all 0.3s ease;
+    margin-top: 10px;
+}
+
+.btn-login:hover {
+    background-color: #e68f00;
+    box-shadow: 0 6px 20px rgba(255, 159, 0, 0.6);
+    transform: translateY(-2px);
+}
+
+.btn-login:active {
+    transform: translateY(0);
+}
+
+/* Pie / Registro */
+.login-footer {
+    text-align: center;
+    margin-top: 10px;
+}
+
+.login-footer p {
+    color: #bfa8a8;
+    font-size: 13px;
+}
+
+.login-footer a {
+    color: #ff9f00;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.login-footer a:hover {
+    text-decoration: underline;
+}

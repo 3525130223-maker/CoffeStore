@@ -4,7 +4,7 @@ require_once __DIR__ .'/../models/Cliente.php';
 class ClienteController {
 
     public static function listar(){
-        $modelos = Cliente::buscarTodos();
+      $modelos = Cliente::buscarTodos();
         include __DIR__ .'/../views/cliente/listar.php';
        
     }

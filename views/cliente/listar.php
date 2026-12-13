@@ -165,7 +165,7 @@
                 <h2>Gestión de Clientes</h2>
                 <p>Administra los Clientes registrados en CoffeeStore</p>
             </div>
-<a href="?opc=cliente/guardar" class="btn-nuevo">
+            <a href="?opc=cliente/guardar" class="btn-nuevo">
                 <img src="../assets/img/nuevo.png" alt="">
                 Registrar Cliente
             </a>

@@ -109,6 +109,7 @@
         <li><?= Auth::verificarRol(['operador']) ? "  <a href='?opc=cliente'> Clientes </a> " : ""; ?></li>
         <li><?= Auth::verificarRol(['operador']) ? "  <a href='?opc=reserva'>  </a> " : ""; ?></li>
        <li><?= Auth::verificarRol(['admin','operador']) ? "  <a href='index.php'> Home </a> " : ""; ?></li>
+       <li><?= Auth::verificarRol(['operador']) ? "  <a href='?opc=pedido'> Pedidos </a> " : ""; ?></li>
         <li>
 <?php if( isset($_SESSION['usuario'])): ?>
                     

@@ -16,7 +16,8 @@ $res = match ( explode("/",$opc)[0] ) {
     'auth' => auth($accion),
     'web' => web($accion),
     'cliente' => cliente($accion),
-    'reserva' => reserva($accion)
+    'reserva' => reserva($accion),
+    'pedido' => pedido($accion)
 };
 
 function rol($accion){
@@ -76,6 +77,25 @@ function cliente($accion){
             Auth::verificarRol(['operador']) ? ClienteController::eliminar($_REQUEST['id']) : null;
             break;
     }    
+}
+function pedido($accion){
+    require_once __DIR__ . '/../../controllers/PedidoController.php';
+    switch ($accion) {
+        case 'buscarPedido':
+            Auth::verificarRol(['operador'])? PedidoController::listarWhere(): null;
+            break;
+        case 'listar':
+            Auth::verificarRol(['operador'])? PedidoController::listar(): null;
+            break;
+        case 'guardar':Auth::verificarRol(['operador'])? PedidoController::guardar(): null;
+            break;
+        case 'actualizar':
+            Auth::verificarRol(['operador'])? PedidoController::actualizar($_REQUEST['id']): null;
+            break;
+        case 'eliminar':
+            Auth::verificarRol(['operador'])? PedidoController::eliminar($_REQUEST['id']): null;
+            break;
+    }
 }
 function usuario($accion){
     require_once __DIR__ . '/../../controllers/UsuarioController.php';

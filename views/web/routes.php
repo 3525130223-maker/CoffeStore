@@ -19,6 +19,7 @@ $res = match ( explode("/",$opc)[0] ) {
     'reserva' => reserva($accion),
     'pedido' => pedido($accion),
     'pago' => pago($accion),
+    '´producto' => producto($accion),
     'domicilio' => domicilio($accion)
 };
 
@@ -96,6 +97,30 @@ function pedido($accion){
             break;
         case 'eliminar':
             Auth::verificarRol(['operador'])? PedidoController::eliminar($_REQUEST['id']): null;
+            break;
+    }
+}
+
+function producto($accion){
+
+    require_once __DIR__ . '/../../controllers/ProductoController.php';
+
+    switch ($accion) {
+
+        case 'listar':
+            Auth::verificarRol(['admin','operador']) ? ProductoController::listar() : null;
+            break;
+
+        case 'guardar':
+            Auth::verificarRol(['admin','operador']) ? ProductoController::guardar() : null;
+            break;
+
+        case 'actualizar':
+            Auth::verificarRol(['admin','operador']) ? ProductoController::actualizar($_REQUEST['id']) : null;
+            break;
+
+        case 'eliminar':
+            Auth::verificarRol(['admin','operador']) ? ProductoController::eliminar($_REQUEST['id']) : null;
             break;
     }
 }

@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.3
+-- version 5.2.1
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 13-12-2026 a las 18:34:34
--- Versión del servidor: 10.11.16-MariaDB
--- Versión de PHP: 8.4.27
+-- Tiempo de generación: 14-12-2026 a las 00:18:41
+-- Versión del servidor: 10.4.32-MariaDB
+-- Versión de PHP: 8.2.12
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -47,41 +47,6 @@ INSERT INTO `cliente` (`id`, `nombre`, `ap`, `am`, `telefono`, `correo`) VALUES
 -- --------------------------------------------------------
 
 --
--- Estructura de tabla para la tabla `pedido`
---
-
-CREATE TABLE `pedido` (
-  `id_pedido` int(11) NOT NULL,
-  `id_cliente` int(11) NOT NULL,
-  `fecha` datetime NOT NULL DEFAULT current_timestamp(),
-  `total` decimal(10,2) NOT NULL,
-  `estado` enum('Pendiente','Preparando','Realizado','Cancelado') NOT NULL DEFAULT 'Pendiente'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Volcado de datos para la tabla `pedido`
---
-
-INSERT INTO `pedido` (`id_pedido`, `id_cliente`, `fecha`, `total`, `estado`) VALUES
-(5, 4, '2026-12-23 00:00:00', 567.00, 'Preparando');
-
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `pagos`
---
-
-CREATE TABLE `pagos` (
-  `id_pago` int(11) NOT NULL,
-  `id_pedido` int(11) NOT NULL,
-  `metodo_pago` enum('Efectivo','Tarjeta','Transferencia') NOT NULL,
-  `estado` enum('Pendiente','Pagado','Cancelado','Reembolsado') NOT NULL DEFAULT 'Pendiente'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
 -- Estructura de tabla para la tabla `domicilio`
 --
 
@@ -101,6 +66,54 @@ CREATE TABLE `domicilio` (
 INSERT INTO `domicilio` (`id`, `alias`, `calle_numero`, `colonia`, `referencias`, `id_cliente`) VALUES
 (1, 'Casa', 'Calle 123', 'Colonia XYZ', 'Al lado de la escuela', 1),
 (2, 'Trabajo', 'Avenida Principal 456', 'Colonia ABC', 'Edificio moderno', 4);
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `pagos`
+--
+
+CREATE TABLE `pagos` (
+  `id_pago` int(11) NOT NULL,
+  `id_pedido` int(11) NOT NULL,
+  `metodo_pago` enum('Efectivo','Tarjeta','Transferencia') NOT NULL,
+  `estado` enum('Pendiente','Pagado','Cancelado','Reembolsado') NOT NULL DEFAULT 'Pendiente'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `pedido`
+--
+
+CREATE TABLE `pedido` (
+  `id_pedido` int(11) NOT NULL,
+  `id_cliente` int(11) NOT NULL,
+  `fecha` datetime NOT NULL DEFAULT current_timestamp(),
+  `total` decimal(10,2) NOT NULL,
+  `estado` enum('Pendiente','Preparando','Realizado','Cancelado') NOT NULL DEFAULT 'Pendiente'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Volcado de datos para la tabla `pedido`
+--
+
+INSERT INTO `pedido` (`id_pedido`, `id_cliente`, `fecha`, `total`, `estado`) VALUES
+(5, 4, '2026-12-23 00:00:00', 567.00, 'Preparando');
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `producto`
+--
+
+CREATE TABLE `producto` (
+  `id_producto` int(11) NOT NULL,
+  `nombre` varchar(100) NOT NULL,
+  `descripcion` text DEFAULT NULL,
+  `precio` decimal(10,2) NOT NULL,
+  `stock` int(11) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -202,6 +215,15 @@ CREATE TABLE `vista_usuario_rol` (
 ,`rol_nombre` varchar(50)
 );
 
+-- --------------------------------------------------------
+
+--
+-- Estructura para la vista `vista_usuario_rol`
+--
+DROP TABLE IF EXISTS `vista_usuario_rol`;
+
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vista_usuario_rol`  AS SELECT `usuario`.`id` AS `id`, `usuario`.`nombre` AS `nombre`, `usuario`.`email` AS `email`, `usuario_rol`.`rol_id` AS `rol_id`, `rol`.`nombre` AS `rol_nombre` FROM ((`usuario` join `usuario_rol`) join `rol` on(`usuario`.`id` = `usuario_rol`.`usuario_id` and `rol`.`id` = `usuario_rol`.`rol_id`)) ;
+
 --
 -- Índices para tablas volcadas
 --
@@ -213,11 +235,11 @@ ALTER TABLE `cliente`
   ADD PRIMARY KEY (`id`);
 
 --
--- Indices de la tabla `pedido`
+-- Indices de la tabla `domicilio`
 --
-ALTER TABLE `pedido`
-  ADD PRIMARY KEY (`id_pedido`),
-  ADD KEY `fk_pedido_cliente` (`id_cliente`);
+ALTER TABLE `domicilio`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `fk_domicilio_cliente` (`id_cliente`);
 
 --
 -- Indices de la tabla `pagos`
@@ -227,11 +249,17 @@ ALTER TABLE `pagos`
   ADD KEY `fk_pago_pedido` (`id_pedido`);
 
 --
--- Indices de la tabla `domicilio`
+-- Indices de la tabla `pedido`
 --
-ALTER TABLE `domicilio`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `fk_domicilio_cliente` (`id_cliente`);
+ALTER TABLE `pedido`
+  ADD PRIMARY KEY (`id_pedido`),
+  ADD KEY `fk_pedido_cliente` (`id_cliente`);
+
+--
+-- Indices de la tabla `producto`
+--
+ALTER TABLE `producto`
+  ADD PRIMARY KEY (`id_producto`);
 
 --
 -- Indices de la tabla `reserva`
@@ -273,10 +301,10 @@ ALTER TABLE `cliente`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
--- AUTO_INCREMENT de la tabla `pedido`
+-- AUTO_INCREMENT de la tabla `domicilio`
 --
-ALTER TABLE `pedido`
-  MODIFY `id_pedido` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+ALTER TABLE `domicilio`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT de la tabla `pagos`
@@ -285,10 +313,16 @@ ALTER TABLE `pagos`
   MODIFY `id_pago` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT de la tabla `domicilio`
+-- AUTO_INCREMENT de la tabla `pedido`
 --
-ALTER TABLE `domicilio`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+ALTER TABLE `pedido`
+  MODIFY `id_pedido` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+-- AUTO_INCREMENT de la tabla `producto`
+--
+ALTER TABLE `producto`
+  MODIFY `id_producto` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT de la tabla `reserva`
@@ -314,36 +348,27 @@ ALTER TABLE `usuario`
 ALTER TABLE `usuario_rol`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
 
--- --------------------------------------------------------
-
---
--- Estructura para la vista `vista_usuario_rol`
---
-DROP TABLE IF EXISTS `vista_usuario_rol`;
-
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vista_usuario_rol`  AS SELECT `usuario`.`id` AS `id`, `usuario`.`nombre` AS `nombre`, `usuario`.`email` AS `email`, `usuario_rol`.`rol_id` AS `rol_id`, `rol`.`nombre` AS `rol_nombre` FROM ((`usuario` join `usuario_rol`) join `rol` on(`usuario`.`id` = `usuario_rol`.`usuario_id` and `rol`.`id` = `usuario_rol`.`rol_id`)) ;
-
 --
 -- Restricciones para tablas volcadas
 --
+
+--
+-- Filtros para la tabla `domicilio`
+--
+ALTER TABLE `domicilio`
+  ADD CONSTRAINT `fk_domicilio_cliente` FOREIGN KEY (`id_cliente`) REFERENCES `cliente` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Filtros para la tabla `pagos`
+--
+ALTER TABLE `pagos`
+  ADD CONSTRAINT `fk_pago_pedido` FOREIGN KEY (`id_pedido`) REFERENCES `pedido` (`id_pedido`) ON UPDATE CASCADE;
 
 --
 -- Filtros para la tabla `pedido`
 --
 ALTER TABLE `pedido`
   ADD CONSTRAINT `fk_pedido_cliente` FOREIGN KEY (`id_cliente`) REFERENCES `cliente` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
-
---
--- Filtros para la tabla `pagos`
---
-ALTER TABLE `pagos`
-  ADD CONSTRAINT `fk_pago_pedido` FOREIGN KEY (`id_pedido`) REFERENCES `pedido` (`id_pedido`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
---
--- Filtros para la tabla `domicilio`
---
-ALTER TABLE `domicilio`
-  ADD CONSTRAINT `fk_domicilio_cliente` FOREIGN KEY (`id_cliente`) REFERENCES `cliente` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;  
 
 --
 -- Filtros para la tabla `reserva`

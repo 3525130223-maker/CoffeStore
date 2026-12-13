@@ -1,0 +1,183 @@
+<?php
+require_once __DIR__ . '/../config/BD.php';
+
+class Pago extends BD {
+
+    private static $tabla = 'pagos';
+
+    private $columnas = [
+        'id_pago' => 'pk',
+        'id_pedido' => 'not_null',
+        'metodo_pago' => 'not_null',
+        'estado' => 'null'
+    ];
+
+    public $atributo = [];
+
+    public function __construct(){
+        parent::__construct();
+
+        $this->atributo = [
+            'id_pago' => 0,
+            'id_pedido' => null,
+            'metodo_pago' => null,
+            'estado' => 'Pendiente'
+        ];
+    }
+
+    public function verificarDatos(null|array $valores = null){
+
+        if(!isset($valores)){
+            if(isset($_REQUEST[self::$tabla])){
+                $valores = $_REQUEST[self::$tabla];
+            }else{
+                return null;
+            }
+        }
+
+        foreach($this->columnas as $key => $value){
+            if($value == 'not_null' && !array_key_exists($key, $valores)){
+                return null;
+            }
+        }
+
+        return $valores;
+    }
+
+    public function actualizarAtributo(array $atributo){
+        foreach($atributo as $key => $value){
+            if(array_key_exists($key, $this->atributo)){
+                $this->atributo[$key] = $value;
+            }
+        }
+    }
+
+    public static function buscarId(int $id){
+        $sql = "SELECT * FROM " . self::$tabla . " WHERE id_pago = $id LIMIT 1";
+        $modelo = new static();
+        $valores = $modelo->select($sql);
+
+        if($modelo->registrosAfectados() > 0){
+            $modelo->actualizarAtributo($valores[0]);
+            return $modelo;
+        }
+
+        return null;
+    }
+
+    public static function buscarTodos(){
+        $sql = "SELECT * FROM " . self::$tabla;
+        $valores = (new static())->select($sql);
+        $modelos = [];
+
+        foreach($valores as $value){
+            $modelo = new static();
+            $modelo->actualizarAtributo($value);
+            $modelos[] = $modelo;
+        }
+
+        return $modelos;
+    }
+
+    public static function buscarWhere(array $condicion){
+        $condiciones = [];
+        $params = [];
+
+        foreach($condicion as $key => $value){
+            $condiciones[] = $key . " = ?";
+            $params[] = $value;
+        }
+
+        $sql = "SELECT * FROM " . self::$tabla . " WHERE " . implode(" AND ", $condiciones);
+        $valores = (new static())->select($sql, $params);
+        $modelos = [];
+
+        foreach($valores as $value){
+            $modelo = new static();
+            $modelo->actualizarAtributo($value);
+            $modelos[] = $modelo;
+        }
+
+        return $modelos;
+    }
+
+    public function guardar(null|array $valores = null){
+        $valores = $this->verificarDatos($valores);
+
+        if($valores == null){
+            return 0;
+        }
+
+        if(!isset($valores['estado']) || empty($valores['estado'])){
+            $valores['estado'] = 'Pendiente';
+        }
+
+        $col = '';
+        $val = '';
+        $params = [];
+
+        foreach($this->columnas as $key => $value){
+            if($key == 'id_pago'){
+                continue;
+            }
+
+            if(array_key_exists($key, $valores)){
+                $col .= $key . ',';
+                $val .= '?,';
+                $params[] = $valores[$key];
+            }
+        }
+
+        $col = substr($col, 0, -1);
+        $val = substr($val, 0, -1);
+
+        $sql = "INSERT INTO " . self::$tabla . " ($col) VALUES ($val)";
+        $idInsertado = $this->insert($sql, $params);
+
+        if($idInsertado > 0){
+            $this->atributo['id_pago'] = $idInsertado;
+            $this->actualizarAtributo($valores);
+        }
+
+        return $idInsertado;
+    }
+
+    public function actualizar(null|array $valores = null){
+        $valores = $this->verificarDatos($valores);
+
+        if($valores == null){
+            return 0;
+        }
+
+        $val = '';
+        $params = [];
+
+        foreach($this->columnas as $key => $value){
+            if($key == 'id_pago'){
+                continue;
+            }
+
+            if(array_key_exists($key, $valores)){
+                $val .= $key . '=?,';
+                $params[] = $valores[$key];
+            }
+        }
+
+        $val = substr($val, 0, -1);
+        $sql = "UPDATE " . self::$tabla . " SET $val WHERE id_pago=" . $this->atributo['id_pago'];
+        $this->update($sql, $params);
+
+        if($this->registrosAfectados() > 0){
+            $this->actualizarAtributo($valores);
+        }
+
+        return $this->registrosAfectados();
+    }
+
+    public function eliminar(){
+        $sql = "DELETE FROM " . self::$tabla . " WHERE id_pago=" . $this->atributo['id_pago'];
+        $this->delete($sql);
+        return $this->registrosAfectados();
+    }
+}
+?>

@@ -17,7 +17,8 @@ $res = match ( explode("/",$opc)[0] ) {
     'web' => web($accion),
     'cliente' => cliente($accion),
     'reserva' => reserva($accion),
-    'pedido' => pedido($accion)
+    'pedido' => pedido($accion),
+    'domicilio' => domicilio($accion)
 };
 
 function rol($accion){
@@ -97,6 +98,27 @@ function pedido($accion){
             break;
     }
 }
+
+function domicilio($accion){
+    require_once __DIR__ . '/../../controllers/DomicilioController.php';
+    switch ($accion) {
+        case 'buscarDomicilio':
+            Auth::verificarRol(['operador'])? DomicilioController::listarWhere(): null;
+            break;
+        case 'listar':
+            Auth::verificarRol(['operador'])? DomicilioController::listar(): null;
+            break;
+        case 'guardar':Auth::verificarRol(['operador'])? DomicilioController::guardar(): null;
+            break;
+        case 'actualizar':
+            Auth::verificarRol(['operador'])? DomicilioController::actualizar($_REQUEST['id']): null;
+            break;
+        case 'eliminar':
+            Auth::verificarRol(['operador'])? DomicilioController::eliminar($_REQUEST['id']): null;
+            break;
+    }
+}
+
 function usuario($accion){
     require_once __DIR__ . '/../../controllers/UsuarioController.php';
     switch ($accion) {

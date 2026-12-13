@@ -65,6 +65,30 @@ CREATE TABLE `pedido` (
 INSERT INTO `pedido` (`id_pedido`, `id_cliente`, `fecha`, `total`, `estado`) VALUES
 (5, 4, '2026-12-23 00:00:00', 567.00, 'Preparando');
 
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `domicilio`
+--
+
+CREATE TABLE `domicilio` (
+  `id` int(11) NOT NULL,
+  `alias` varchar(50) NOT NULL,
+  `calle_numero` varchar(150) NOT NULL,
+  `colonia` varchar(100) NOT NULL,
+  `referencias` text DEFAULT NULL,
+  `id_cliente` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Volcado de datos para la tabla `domicilio`
+--
+
+INSERT INTO `domicilio` (`id`, `alias`, `calle_numero`, `colonia`, `referencias`, `id_cliente`) VALUES
+(1, 'Casa', 'Calle 123', 'Colonia XYZ', 'Al lado de la escuela', 1),
+(2, 'Trabajo', 'Avenida Principal 456', 'Colonia ABC', 'Edificio moderno', 4);
+
 -- --------------------------------------------------------
 
 --
@@ -183,6 +207,13 @@ ALTER TABLE `pedido`
   ADD KEY `fk_pedido_cliente` (`id_cliente`);
 
 --
+-- Indices de la tabla `domicilio`
+--
+ALTER TABLE `domicilio`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `fk_domicilio_cliente` (`id_cliente`);
+
+--
 -- Indices de la tabla `reserva`
 --
 ALTER TABLE `reserva`
@@ -228,6 +259,12 @@ ALTER TABLE `pedido`
   MODIFY `id_pedido` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
+-- AUTO_INCREMENT de la tabla `domicilio`
+--
+ALTER TABLE `domicilio`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
 -- AUTO_INCREMENT de la tabla `reserva`
 --
 ALTER TABLE `reserva`
@@ -269,6 +306,12 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW 
 --
 ALTER TABLE `pedido`
   ADD CONSTRAINT `fk_pedido_cliente` FOREIGN KEY (`id_cliente`) REFERENCES `cliente` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Filtros para la tabla `domicilio`
+--
+ALTER TABLE `domicilio`
+  ADD CONSTRAINT `fk_domicilio_cliente` FOREIGN KEY (`id_cliente`) REFERENCES `cliente` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;  
 
 --
 -- Filtros para la tabla `reserva`

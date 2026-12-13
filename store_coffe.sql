@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.1
+-- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 11-12-2026 a las 23:40:49
--- Versión del servidor: 10.4.32-MariaDB
--- Versión de PHP: 8.0.30
+-- Tiempo de generación: 13-12-2026 a las 18:34:34
+-- Versión del servidor: 10.11.16-MariaDB
+-- Versión de PHP: 8.4.27
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -41,7 +41,29 @@ CREATE TABLE `cliente` (
 --
 
 INSERT INTO `cliente` (`id`, `nombre`, `ap`, `am`, `telefono`, `correo`) VALUES
-(1, 'Daniel', 'Perez', 'Rios', '2226962272', '3525130223@gmail.com');
+(1, 'Daniel', 'Perez', 'Rios', '2226962272', '3525130223@gmail.com'),
+(4, 'Monserrat ', 'Cruz ', 'Juarez', '5630127338', 'monserratcruzjuarez841@gmail.com');
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `pedido`
+--
+
+CREATE TABLE `pedido` (
+  `id_pedido` int(11) NOT NULL,
+  `id_cliente` int(11) NOT NULL,
+  `fecha` datetime NOT NULL DEFAULT current_timestamp(),
+  `total` decimal(10,2) NOT NULL,
+  `estado` enum('Pendiente','Preparando','Realizado','Cancelado') NOT NULL DEFAULT 'Pendiente'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Volcado de datos para la tabla `pedido`
+--
+
+INSERT INTO `pedido` (`id_pedido`, `id_cliente`, `fecha`, `total`, `estado`) VALUES
+(5, 4, '2026-12-23 00:00:00', 567.00, 'Preparando');
 
 -- --------------------------------------------------------
 
@@ -104,7 +126,8 @@ CREATE TABLE `usuario` (
 INSERT INTO `usuario` (`id`, `nombre`, `email`, `password`) VALUES
 (2, 'Admin', 'admin@correo.com', '$2y$10$kgQU5yDWJHFeEpm9cbT0gehDjnn6bNvB4IoFpw9/VE8fsVFItfgVa'),
 (13, 'dani', 'danielperezrios67@gmail.com', '$2y$10$iKRc/7/7IqpvZjEY1ZFupO9gD9squoY3Uykw48NUlHBq.0kwfgW2a'),
-(14, 'davicho', 'davichopro@gmail.com', '$2y$10$RJG11DrrlItnMtBxXrRutOlpCMlc/8Yr1WfNB.j75siYMfpETDlJy');
+(14, 'davicho', 'davichopro@gmail.com', '$2y$10$RJG11DrrlItnMtBxXrRutOlpCMlc/8Yr1WfNB.j75siYMfpETDlJy'),
+(15, 'Prueba', 'prueba@correo.com', '$2y$12$e7csqFtJJek3K4STZ7pjfu5RrX5s30YnUX/djUePjMR.SjsSxO7ei');
 
 -- --------------------------------------------------------
 
@@ -125,7 +148,8 @@ CREATE TABLE `usuario_rol` (
 INSERT INTO `usuario_rol` (`id`, `usuario_id`, `rol_id`) VALUES
 (2, 2, 1),
 (13, 13, 1),
-(14, 14, 2);
+(14, 14, 2),
+(15, 15, 2);
 
 -- --------------------------------------------------------
 
@@ -141,15 +165,6 @@ CREATE TABLE `vista_usuario_rol` (
 ,`rol_nombre` varchar(50)
 );
 
--- --------------------------------------------------------
-
---
--- Estructura para la vista `vista_usuario_rol`
---
-DROP TABLE IF EXISTS `vista_usuario_rol`;
-
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vista_usuario_rol`  AS SELECT `usuario`.`id` AS `id`, `usuario`.`nombre` AS `nombre`, `usuario`.`email` AS `email`, `usuario_rol`.`rol_id` AS `rol_id`, `rol`.`nombre` AS `rol_nombre` FROM ((`usuario` join `usuario_rol`) join `rol` on(`usuario`.`id` = `usuario_rol`.`usuario_id` and `rol`.`id` = `usuario_rol`.`rol_id`)) ;
-
 --
 -- Índices para tablas volcadas
 --
@@ -159,6 +174,13 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW 
 --
 ALTER TABLE `cliente`
   ADD PRIMARY KEY (`id`);
+
+--
+-- Indices de la tabla `pedido`
+--
+ALTER TABLE `pedido`
+  ADD PRIMARY KEY (`id_pedido`),
+  ADD KEY `fk_pedido_cliente` (`id_cliente`);
 
 --
 -- Indices de la tabla `reserva`
@@ -197,7 +219,13 @@ ALTER TABLE `usuario_rol`
 -- AUTO_INCREMENT de la tabla `cliente`
 --
 ALTER TABLE `cliente`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT de la tabla `pedido`
+--
+ALTER TABLE `pedido`
+  MODIFY `id_pedido` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT de la tabla `reserva`
@@ -215,17 +243,32 @@ ALTER TABLE `rol`
 -- AUTO_INCREMENT de la tabla `usuario`
 --
 ALTER TABLE `usuario`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
 
 --
 -- AUTO_INCREMENT de la tabla `usuario_rol`
 --
 ALTER TABLE `usuario_rol`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+
+-- --------------------------------------------------------
+
+--
+-- Estructura para la vista `vista_usuario_rol`
+--
+DROP TABLE IF EXISTS `vista_usuario_rol`;
+
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vista_usuario_rol`  AS SELECT `usuario`.`id` AS `id`, `usuario`.`nombre` AS `nombre`, `usuario`.`email` AS `email`, `usuario_rol`.`rol_id` AS `rol_id`, `rol`.`nombre` AS `rol_nombre` FROM ((`usuario` join `usuario_rol`) join `rol` on(`usuario`.`id` = `usuario_rol`.`usuario_id` and `rol`.`id` = `usuario_rol`.`rol_id`)) ;
 
 --
 -- Restricciones para tablas volcadas
 --
+
+--
+-- Filtros para la tabla `pedido`
+--
+ALTER TABLE `pedido`
+  ADD CONSTRAINT `fk_pedido_cliente` FOREIGN KEY (`id_cliente`) REFERENCES `cliente` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Filtros para la tabla `reserva`
